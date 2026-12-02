@@ -1,21 +1,21 @@
 import { Link } from "react-router-dom";
 
-export default function ProductsPage({ products }) {
+export default function ProductsPage({ products, onDelete }) {
     const data = products || [];
     console.log(data);
 
   return (
     <>
-      <div className="p-4 min-h-screen flex flex-col items-center justify-center">
+      <div className="p-4 flex flex-col items-center justify-center">
           <section className="w-full max-w-7xl justify-center items-center">
-            <ul className="grid grid-col-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-col-4 gap-4 mt-4 h-full w-full">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4 h-full w-full">
               {data.products.map((product) => (
                 <li
                   className="bg-gray-100 p-4 rounded-md shadow-md"
                   key={product.id}
                 >
                   <img
-                    src={product.Thumbnail || product.images?.[0]}
+                    src={product.thumbnail || product.images?.[0]}
                     alt={product.title}
                     className="w-full h-48 object-cover rounded-md mb-2"
                   />
@@ -42,6 +42,7 @@ export default function ProductsPage({ products }) {
                       Rating: {product.rating}
                     </span>
                   </div>
+                  {onDelete && <button type="button" onClick={() => onDelete(product.id)} className="mt-3 rounded bg-red-700 px-3 py-1 text-white">Delete</button>}
                 </li>
               ))}
             </ul>
