@@ -12,9 +12,13 @@ export default function HomePage() {
   const [params, setParams] = useSearchParams();
   const category = params.get("category") || "";
   const page = Math.max(1, Number(params.get("page")) || 1);
-  const { status, data, error } = useProducts({ category: category || undefined, limit: PAGE_SIZE, skip: (page - 1) * PAGE_SIZE });
-  // Both independent effects start on the same render, so these requests run in parallel.
-  const categoriesState = useFetchCategories();
+const categoriesState = useFetchCategories();
+
+const { status, data, error } = useProducts({
+  category: category || undefined,
+  limit: PAGE_SIZE,
+  skip: (page - 1) * PAGE_SIZE,
+});
   const [products, setProducts] = useState([]);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -29,16 +33,28 @@ export default function HomePage() {
   }
 
   async function addProduct(event) {
-    event.preventDefault();
-    setFormError(""); setSaving(true);
-    const values = Object.fromEntries(new FormData(event.currentTarget));
-    try {
-      const created = await createProduct({ ...values, price: Number(values.price) });
-      setProducts((current) => [created, ...current]);
-      event.currentTarget.reset();
-    } catch (err) { setFormError(err.message || "Could not add product."); }
-    finally { setSaving(false); }
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  setFormError("");
+  setSaving(true);
+
+  const values = Object.fromEntries(new FormData(form));
+
+  try {
+    const created = await createProduct({
+      ...values,
+      price: Number(values.price),
+    });
+
+    setProducts((current) => [created, ...current]);
+    form.reset();
+  } catch (err) {
+    setFormError(err.message || "Could not add product.");
+  } finally {
+    setSaving(false);
   }
+}
 
   async function removeProduct(id) {
     const previous = products;
