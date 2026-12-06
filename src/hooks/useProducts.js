@@ -1,16 +1,21 @@
 import { useEffect, useState } from "react";
-import { fetchProducts } from "../api/product";
 import axios from "axios";
+import { fetchProducts } from "../api/product";
 
-export function useProducts({
-  category,
-  limit = 12,
-  skip = 0,
-} = {}) {
+export function useProducts({ category, limit = 12, skip = 0 } = {}) {
+  const [retryCount, setRetryCount] = useState(0);
+  const requestKey = JSON.stringify({
+    category: category || "",
+    limit,
+    skip,
+    retryCount,
+  });
+
   const [state, setState] = useState({
     status: "loading",
     data: null,
     error: null,
+    settledKey: null,
   });
 
   useEffect(() => {
@@ -23,15 +28,49 @@ export function useProducts({
       signal: controller.signal,
     })
       .then((data) => {
-        setState({ status: "success", data, error: null });
+        if (controller.signal.aborted) return;
+
+        setState({
+          status: "success",
+          data,
+          error: null,
+          settledKey: requestKey,
+        });
       })
       .catch((error) => {
-        if (axios.isCancel(error) || error.code === "ERR_CANCELED") return;
-        setState({ status: "error", data: null, error });
+        if (
+          controller.signal.aborted ||
+          axios.isCancel(error) ||
+          error.code === "ERR_CANCELED"
+        ) {
+          return;
+        }
+
+        setState((current) => ({
+          status: current.data ? "success" : "error",
+          data: current.data,
+          error,
+          settledKey: requestKey,
+        }));
       });
 
     return () => controller.abort();
-  }, [category, limit, skip]);
+  }, [category, limit, skip, requestKey]);
 
-  return state;
+  const isFetching = state.settledKey !== requestKey;
+  const status =
+    isFetching && !state.data ? "loading" : state.status;
+  const error = state.settledKey === requestKey ? state.error : null;
+
+  function retry() {
+    setRetryCount((current) => current + 1);
+  }
+
+  return {
+    status,
+    data: state.data,
+    error,
+    isFetching,
+    retry,
+  };
 }

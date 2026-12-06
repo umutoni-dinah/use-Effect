@@ -1,3 +1,6 @@
+import { ErrorBoundary } from "react-error-boundary";
+import Reviews from "./Reviews";
+
 export default function PageDetails({product}) {
     
     const data = product || {};
@@ -43,6 +46,23 @@ export default function PageDetails({product}) {
               </div>
             )}
             </div>
+            <ErrorBoundary
+  fallbackRender={({ error, resetErrorBoundary }) => (
+    <section role="alert" className="my-4 rounded border border-red-300 bg-red-50 p-4">
+      <h2 className="font-bold text-red-800">Reviews crashed</h2>
+      <p className="my-2 text-red-700">{error.message}</p>
+      <button
+        type="button"
+        onClick={resetErrorBoundary}
+        className="rounded bg-red-700 px-4 py-2 text-white"
+      >
+        Try again
+      </button>
+    </section>
+  )}
+>
+  <Reviews />
+</ErrorBoundary>
             <button to="/" onClick={() => window.history.back()} className="bg-green-500 font-bold text-white px-4 py-2 rounded mt-4 hover:bg-green-600 cursor-pointer">
                 Return to Products
             </button>

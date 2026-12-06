@@ -1,21 +1,25 @@
 import CatalogSkeleton from "../components/CatalogSkeleton";
+import {
+  ProductDetailsSkeleton,
+  ProductGridSkeleton,
+} from "../components/ProductSkeletons";
 
-// Change to "spinner" to use the original loader on every page.
-const loadingStyle = "skeleton";
-
-export default function LoadingPage({ layout, title, children }) {
-  if (loadingStyle === "skeleton") {
-    return <CatalogSkeleton layout={layout} title={title} />;
+export default function LoadingPage({ layout, title }) {
+  if (layout === "products") {
+    return <ProductGridSkeleton />;
   }
 
-  return (
-    <div role="status" className="flex flex-col items-center justify-center h-screen">
-      <div className="border-2 border-green-500 w-16 h-16 rounded-full animate-spin flex items-start justify-center pt-1">
-        <span className="w-2 h-2 rounded-full bg-green-900" />
-      </div>
+  if (layout === "details") {
+    return (
+      <>
+        <p role="status" className="sr-only">
+          {title || "Loading product details"}
+        </p>
+        <ProductDetailsSkeleton />
+      </>
+    );
+  }
 
-      <h1 className="text-2xl font-bold mb-4">{title || "Loading..."}</h1>
-      <p>{children || "Please wait while we fetch the data."}</p>
-    </div>
-  );
+  // Keep the existing category skeleton for the categories page.
+  return <CatalogSkeleton layout={layout} title={title} />;
 }
