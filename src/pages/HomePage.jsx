@@ -178,9 +178,9 @@ export default function HomePage() {
             aria-busy={isFetching}
           >
             {isFetching && (
-              <p role="status" className="sr-only">
-                Updating products…
-              </p>
+              <p role="status" aria-live="polite" className="sr-only">
+  Updating products…
+</p>
             )}
 
             {error && <ErrorState message={error.message} onRetry={retry} />}
