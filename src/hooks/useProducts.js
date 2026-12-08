@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { fetchProducts } from "../api/product";
+import { fetchProducts, searchProducts } from "../api/product";
 
-export function useProducts({ category, limit = 12, skip = 0 } = {}) {
+export function useProducts({
+  category,
+  query = "",
+  limit = 12,
+  skip = 0,
+} = {}) {
   const [retryCount, setRetryCount] = useState(0);
+  const cleanQuery = query.trim();
+
   const requestKey = JSON.stringify({
     category: category || "",
+    query: cleanQuery,
     limit,
     skip,
     retryCount,
@@ -21,12 +29,20 @@ export function useProducts({ category, limit = 12, skip = 0 } = {}) {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetchProducts({
-      category,
-      limit,
-      skip,
-      signal: controller.signal,
-    })
+    const request = cleanQuery
+      ? searchProducts(cleanQuery, {
+          limit,
+          skip,
+          signal: controller.signal,
+        })
+      : fetchProducts({
+          category,
+          limit,
+          skip,
+          signal: controller.signal,
+        });
+
+    request
       .then((data) => {
         if (controller.signal.aborted) return;
 
@@ -55,7 +71,7 @@ export function useProducts({ category, limit = 12, skip = 0 } = {}) {
       });
 
     return () => controller.abort();
-  }, [category, limit, skip, requestKey]);
+  }, [category, cleanQuery, limit, skip, requestKey]);
 
   const isFetching = state.settledKey !== requestKey;
   const status =

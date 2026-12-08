@@ -7,17 +7,18 @@ import ProductsPage from "../components/ProductsPage";
 import LoadingPage from "./LoadingPage";
 import { useDelayedFlag } from "../hooks/useDelayedFlag";
 import ErrorState from "../components/ErrorState";
-
+import { NoResultsState } from "../components/EmptyStates";
 const PAGE_SIZE = 12;
 
 export default function HomePage() {
   const [params, setParams] = useSearchParams();
   const category = params.get("category") || "";
   const page = Math.max(1, Number(params.get("page")) || 1);
+  const [search, setSearch] = useState("");
   const categoriesState = useFetchCategories();
-
   const { status, data, error, isFetching, retry } = useProducts({
     category: category || undefined,
+    query: search,
     limit: PAGE_SIZE,
     skip: (page - 1) * PAGE_SIZE,
   });
@@ -113,6 +114,19 @@ export default function HomePage() {
           </p>
         )}
       </form>
+      <label className="mb-4 block max-w-lg">
+        <span className="mb-1 block">Search products</span>
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            if (page !== 1) updateParams(category, 1);
+          }}
+          placeholder="Try a product name"
+          className="w-full rounded border bg-white p-2"
+        />
+      </label>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <label>
           Category{" "}
@@ -151,27 +165,33 @@ export default function HomePage() {
         <LoadingPage layout="products" title="Loading products…" />
       )}
       {status === "error" && (
-          <ErrorState message={error?.message} onRetry={retry} />
+        <ErrorState message={error?.message} onRetry={retry} />
       )}
-     {status === "success" && (
-  <div
-    className={`transition-opacity duration-200 ${
-      isFetching ? "opacity-50" : "opacity-100"
-    }`}
-    aria-busy={isFetching}
-  >
-    {isFetching && (
-      <p role="status" className="sr-only">
-        Updating products…
-      </p>
-    )}
-      {error && <ErrorState message={error.message} onRetry={retry} />}
-    <ProductsPage
-      products={{ ...data, products }}
-      onDelete={removeProduct}
-    />
-  </div>
-)}
+      {status === "success" && data.products.length === 0 ? (
+        <NoResultsState query={search} onClear={() => setSearch("")} />
+      ) : (
+        status === "success" && (
+          <div
+            className={`transition-opacity duration-200 ${
+              isFetching ? "opacity-50" : "opacity-100"
+            }`}
+            aria-busy={isFetching}
+          >
+            {isFetching && (
+              <p role="status" className="sr-only">
+                Updating products…
+              </p>
+            )}
+
+            {error && <ErrorState message={error.message} onRetry={retry} />}
+
+            <ProductsPage
+              products={{ ...data, products }}
+              onDelete={removeProduct}
+            />
+          </div>
+        )
+      )}
     </main>
   );
 }
