@@ -12,8 +12,12 @@ export default function CatalogNav() {
       </NavLink>
       <span className="mx-2">|</span>
       <NavLink to="/addproduct" className="hover:text-green-500">
-       Add Product
-       </NavLink>
+        Add Product
+      </NavLink>
+      <span className="mx-2">|</span>
+      <NavLink to="/empty-states" className="hover:text-green-500">
+        Empty States
+      </NavLink>
     </nav>
   );
 }
