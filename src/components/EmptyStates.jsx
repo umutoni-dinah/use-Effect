@@ -1,6 +1,6 @@
 export function NoResultsState({ query, onClear }) {
   return (
-    <section role="status" className="my-8 rounded-md bg-gray-100 p-8 text-center">
+    <section role="status"  aria-live="polite" className="my-8 rounded-md bg-gray-100 p-8 text-center">
       <h2 className="text-xl font-bold">No products found</h2>
       <p className="my-2">
         We couldn’t find products matching “{query}”.

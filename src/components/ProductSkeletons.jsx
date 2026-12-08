@@ -40,6 +40,7 @@ export function ProductGridSkeleton({ count = 12 }) {
       <section className="mx-auto w-full max-w-7xl">
         <ul
           role="status"
+          aria-live="polite"
           aria-label="Loading products"
           className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
         >
